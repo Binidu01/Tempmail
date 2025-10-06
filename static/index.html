@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TempMail Pro - Disposable Email</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--gray-800);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 0 10px;
+        }
+
+        .header h1 {
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            font-size: clamp(1rem, 2vw, 1.125rem);
+            color: var(--gray-600);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* MAIN LAYOUT */
+        .main-card {
+            display: flex;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            min-height: 75vh;
+            flex-wrap: wrap;
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            flex: 1;
+            min-width: 350px;
+            padding: clamp(20px, 4vw, 30px);
+            background: var(--gray-50);
+            border-right: 1px solid var(--gray-200);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .input-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background: white;
+            color: var(--gray-800);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:disabled {
+            background: var(--gray-400);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--gray-800);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* EMAIL DISPLAY */
+        .email-display {
+            padding: 24px;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .email-display.active { display: flex; }
+        .email-display.expired { opacity: 0.8; }
+
+        .email-address {
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .email-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .email-value {
+            font-size: clamp(16px, 2vw, 18px);
+            font-weight: 700;
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .copy-btn {
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .timer-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer-value {
+            font-size: clamp(20px, 3vw, 24px);
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-feature-settings: "tnum";
+        }
+
+        .timer-label {
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        /* INBOX PANEL */
+        .inbox-panel {
+            flex: 2;
+            min-width: 400px;
+            padding: clamp(20px, 4vw, 30px);
+            display: none;
+            flex-direction: column;
+        }
+
+        .inbox-panel.active { display: flex; }
+
+        .inbox-header {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .inbox-title {
+            font-size: clamp(1.25rem, 3vw, 1.5rem);
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message-count {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .messages-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* MESSAGE ITEM */
+        .message-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-left: 4px solid transparent;
+            border-radius: var(--radius);
+            padding: clamp(14px, 2vw, 18px) clamp(16px, 2vw, 20px);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .message-item:hover {
+            border-left-color: var(--primary);
+            box-shadow: var(--shadow);
+            transform: translateY(-1px);
+        }
+
+        .message-item.unread {
+            background: white;
+            border-left-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+            gap: 10px;
+        }
+
+        .message-from {
+            font-weight: 700;
+            color: var(--gray-800);
+            font-size: 15px;
+        }
+
+        .message-time {
+            color: var(--gray-500);
+            font-weight: 500;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .message-subject-line {
+            font-size: 14px;
+            color: var(--gray-600);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        .message-subject-text {
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .message-separator {
+            color: var(--gray-400);
+            margin: 0 4px;
+        }
+
+        .message-preview-text {
+            font-weight: 400;
+            color: var(--gray-500);
+        }
+
+        /* EMPTY INBOX */
+        .empty-inbox {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-500);
+        }
+
+        .empty-inbox svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--gray-400);
+        }
+
+        .empty-inbox h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--gray-600);
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gray-50);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--gray-500);
+            font-size: 28px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .close-btn:hover {
+            color: var(--gray-700);
+            background: var(--gray-200);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(90vh - 80px);
+        }
+
+        .message-detail-header {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px dashed var(--gray-200);
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 14px;
+            flex-wrap: wrap;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--gray-600);
+            min-width: 60px;
+            margin-right: 8px;
+        }
+
+        .detail-value {
+            color: var(--gray-800);
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .message-content {
+            background: var(--gray-50);
+            padding: 20px;
+            border-radius: var(--radius);
+            line-height: 1.6;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        .message-content iframe {
+            width: 100%;
+            min-height: 400px;
+            border: none;
+            background: white;
+            border-radius: 6px;
+        }
+
+        /* ALERT DIALOG */
+        .alert-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .alert-dialog.active { display: flex; }
+
+        .dialog-content {
+            background: white;
+            padding: clamp(24px, 4vw, 32px);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: var(--shadow-xl);
+            animation: bounceIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dialog-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .dialog-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--gray-800);
+        }
+
+        .dialog-message {
+            margin-bottom: 24px;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .dialog-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            min-width: 100px;
+        }
+
+        .dialog-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .dialog-btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* UTILITIES & ANIMATIONS */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 1024px) {
+            .main-card { flex-direction: column; min-height: auto; }
+            .left-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--gray-200); }
+            .inbox-panel { width: 100%; }
+            .email-value { flex-direction: column; align-items: flex-start; }
+            .timer-section { justify-content: flex-start; gap: 15px; }
+            .inbox-header { flex-direction: column; align-items: flex-start; }
+            .inbox-header .btn { width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 15px; }
+            .header { margin-bottom: 30px; }
+            .main-card { border-radius: var(--radius); }
+            .left-panel, .inbox-panel { min-width: 100%; padding: 20px; }
+            .modal-body { padding: 20px; }
+            .dialog-buttons { flex-direction: column; }
+            .message-header { flex-direction: column; align-items: flex-start; gap: 5px; }
+            .message-time { align-self: flex-end; }
+        }
+
+        @media (max-width: 380px) {
+            body { padding: 10px; }
+            .left-panel, .inbox-panel { padding: 16px; }
+            .email-display { padding: 20px; }
+        }
+
+        /* ADDED SPACING BETWEEN INPUT AND BUTTON */
+        .create-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* This creates space between input and button */
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📧 TempMail Pro</h1>
+        <p>A fast, private, and disposable email service for secure communication</p>
+    </div>
+
+    <div class="main-card">
+        <div class="left-panel">
+            <div class="create-section">
+                <div class="input-wrapper">
+                    <label for="duration">Email Lifetime (minutes)</label>
+                    <input type="number" id="duration" value="10" min="1" max="1440">
+                </div>
+                <button class="btn btn-primary" id="createBtn">
+                    <span>⚡️</span>
+                    <span id="btnText">Generate Disposable Email</span>
+                </button>
+            </div>
+
+            <div class="email-display" id="emailDisplay">
+                <div class="email-address">
+                    <div class="email-label">Your Temporary Address</div>
+                    <div class="email-value">
+                        <span id="emailValue"></span>
+                        <button class="copy-btn" id="copyEmailBtn">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="timer-section">
+                    <div class="timer-label">Expires In</div>
+                    <div class="timer-value" id="timerValue">00:00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="inbox-panel" id="inboxPanel">
+            <div class="inbox-header">
+                <div class="inbox-title">
+                    <span>📥 Inbox</span>
+                    <span class="message-count" id="messageCount">0</span>
+                </div>
+                <button class="btn btn-secondary" id="refreshBtn">🔄 Check for New Mail</button>
+            </div>
+            <div class="messages-list" id="messagesList">
+                <div class="empty-inbox">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <h3>Mailbox is Empty</h3>
+                    <p>Waiting for your first message. We'll check every few seconds!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Detail Modal -->
+<div class="modal" id="messageModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title" id="modalTitle">Message Details</div>
+            <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<!-- Expiration Dialog -->
+<div class="alert-dialog" id="expirationDialog">
+    <div class="dialog-content">
+        <div class="dialog-icon">🚨</div>
+        <h2 class="dialog-title">Email Expired</h2>
+        <p class="dialog-message">Your temporary email address has expired and can no longer receive or view messages. Please create a new one to continue.</p>
+        <div class="dialog-buttons">
+            <button class="dialog-btn dialog-btn-primary" id="confirmRefreshBtn">OK, Create New</button>
+        </div>
+    </div>
+</div>
+
+<!-- Error Alert Dialog -->
+<div class="alert-dialog" id="errorDialog">
+    <div class="dialog-content">
+        <div class="dialog-icon">❌</div>
+        <h2 class="dialog-title" id="errorTitle">Error</h2>
+        <p class="dialog-message" id="errorMessage"></p>
+        <div class="dialog-buttons">
+            <button class="dialog-btn dialog-btn-primary" id="errorOkBtn">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/api';
+    let currentEmail = null, timerInterval = null, autoRefreshInterval = null, expiresAt = null, latestMessageId = null;
+
+    const elements = {
+        createBtn: document.getElementById('createBtn'),
+        btnText: document.getElementById('btnText'),
+        duration: document.getElementById('duration'),
+        emailDisplay: document.getElementById('emailDisplay'),
+        emailValue: document.getElementById('emailValue'),
+        copyEmailBtn: document.getElementById('copyEmailBtn'),
+        timerValue: document.getElementById('timerValue'),
+        inboxPanel: document.getElementById('inboxPanel'),
+        messagesList: document.getElementById('messagesList'),
+        messageCount: document.getElementById('messageCount'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        messageModal: document.getElementById('messageModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalBody: document.getElementById('modalBody'),
+        closeModal: document.getElementById('closeModal'),
+        expirationDialog: document.getElementById('expirationDialog'),
+        confirmRefreshBtn: document.getElementById('confirmRefreshBtn'),
+        errorDialog: document.getElementById('errorDialog'),
+        errorTitle: document.getElementById('errorTitle'),
+        errorMessage: document.getElementById('errorMessage'),
+        errorOkBtn: document.getElementById('errorOkBtn')
+    };
+
+    // Dialog management
+    function showError(title, message) {
+        elements.errorTitle.textContent = title;
+        elements.errorMessage.textContent = message;
+        elements.errorDialog.classList.add('active');
+    }
+
+    function hideAllDialogs() {
+        document.querySelectorAll('.alert-dialog').forEach(dialog => {
+            dialog.classList.remove('active');
+        });
+    }
+
+    // Core Logic
+    elements.createBtn.addEventListener('click', async () => {
+        const duration = parseInt(elements.duration.value);
+        if (duration < 1 || duration > 1440) {
+            showError('Validation Error', 'Duration must be between 1 and 1440 minutes.');
+            return;
+        }
+        await createMail(duration);
+    });
+
+    async function createMail(duration) {
+        elements.createBtn.disabled = true;
+        elements.btnText.innerHTML = `<span class="loading"></span> Generating...`;
+
+        try {
+            const response = await fetch(`${API_URL}/create`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ duration_minutes: duration })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ error: `Server error: ${response.status}` }));
+                throw new Error(errorData.error || `Server error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            currentEmail = data.email;
+            expiresAt = new Date(data.expires_at);
+            latestMessageId = null;
+
+            elements.emailValue.textContent = currentEmail;
+            elements.emailDisplay.classList.add('active');
+            elements.emailDisplay.classList.remove('expired');
+            elements.inboxPanel.classList.add('active');
+            elements.messagesList.innerHTML = '';
+
+            startTimer();
+            startAutoRefresh();
+            await loadInbox();
+
+            elements.btnText.textContent = 'Generate Disposable Email';
+
+        } catch (error) {
+            showError('Creation Failed', error.message);
+            elements.btnText.textContent = 'Generate Disposable Email';
+        } finally {
+            elements.createBtn.disabled = false;
+        }
+    }
+
+    async function loadInbox(silent = false) {
+        if (!currentEmail || elements.expirationDialog.classList.contains('active')) return;
+
+        if (!silent) {
+            elements.refreshBtn.innerHTML = `<span class="loading" style="border-top-color: #5a67d8;"></span> Checking...`;
+            elements.refreshBtn.disabled = true;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/inbox`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: currentEmail, latest_message_id: latestMessageId })
+            });
+
+            if (response.status === 410) {
+                stopAutoRefresh();
+                elements.expirationDialog.classList.add('active');
+                return;
+            }
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ error: `Failed to load inbox: ${response.status}` }));
+                throw new Error(errorData.error || `Failed to load inbox: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (data.messages && data.messages.length > 0 && latestMessageId !== data.messages[0].id) {
+                displayMessages(data.messages);
+            } else if (data.messages && data.messages.length === 0) {
+                displayMessages(data.messages);
+            }
+
+            if (data.messages && data.messages.length > 0) {
+                latestMessageId = data.messages[0].id;
+            }
+
+        } catch (error) {
+            if (!silent) showError('Inbox Error', error.message);
+        } finally {
+            elements.refreshBtn.innerHTML = '🔄 Check for New Mail';
+            elements.refreshBtn.disabled = false;
+        }
+    }
+
+    function displayMessages(messages) {
+        elements.messageCount.textContent = messages.length;
+
+        if (messages.length === 0) {
+            elements.messagesList.innerHTML = `
+                <div class="empty-inbox">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <h3>Mailbox is Empty</h3>
+                    <p>Waiting for your first message. We'll check every few seconds!</p>
+                </div>
+            `;
+            return;
+        }
+
+        elements.messagesList.innerHTML = messages.map(msg => {
+            const date = new Date(msg.createdAt);
+            const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            let senderDisplay = 'Unknown Sender';
+            if (msg.from) {
+                const senderAddress = msg.from.address || 'Unknown Address';
+                const senderName = msg.from.name;
+                senderDisplay = senderName && senderName.trim().length > 0 ? senderName.trim() : senderAddress.split('@')[0].trim();
+            }
+
+            return `
+                <div class="message-item ${!msg.seen ? 'unread' : ''}" data-id="${msg.id}">
+                    <div class="message-header">
+                        <div class="message-from">${escapeHtml(senderDisplay)}</div>
+                        <div class="message-time">${timeStr}</div>
+                    </div>
+                    <div class="message-subject-line">
+                        <span class="message-subject-text">${escapeHtml(msg.subject || '(No Subject)')}</span>
+                        <span class="message-separator"> - </span>
+                        <span class="message-preview-text">${escapeHtml(msg.intro || 'No preview available')}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        document.querySelectorAll('.message-item').forEach(item => {
+            item.addEventListener('click', () => openMessage(item.dataset.id));
+        });
+    }
+
+    async function openMessage(messageId) {
+        elements.messageModal.classList.add('active');
+        elements.modalBody.innerHTML = '<div style="text-align: center; padding: 40px;"><div class="loading"></div></div>';
+
+        try {
+            const response = await fetch(`${API_URL}/message`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: currentEmail, message_id: messageId })
+            });
+
+            if (response.status === 410) {
+                elements.messageModal.classList.remove('active');
+                stopAutoRefresh();
+                elements.expirationDialog.classList.add('active');
+                return;
+            }
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ error: 'Failed to load message' }));
+                throw new Error(errorData.error || 'Failed to load message');
+            }
+
+            const message = await response.json();
+            displayMessageDetail(message);
+            setTimeout(() => loadInbox(true), 500);
+
+        } catch (error) {
+            elements.modalBody.innerHTML = `<div style="text-align: center; padding: 40px; color: #dc2626;"><h3>❌ Error Loading Message</h3><p>${error.message}</p></div>`;
+        }
+    }
+
+    function displayMessageDetail(message) {
+        const date = new Date(message.createdAt);
+        const dateStr = date.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        let senderDisplay = 'Unknown Sender';
+        let senderAddress = message.from ? (message.from.address || 'Unknown Address') : 'Unknown Address';
+        if (message.from) {
+            const senderName = message.from.name;
+            senderDisplay = senderName && senderName.trim().length > 0 ? senderName.trim() : senderAddress.split('@')[0].trim();
+        }
+        let senderDisplayFull = senderDisplay !== senderAddress.split('@')[0].trim() ? `${senderDisplay} (${senderAddress})` : senderAddress;
+
+        let bodyContent = '';
+        if (message.html && message.html.length > 0) {
+            const htmlContent = message.html.join('');
+            bodyContent = `<div class="message-content"><iframe srcdoc="${escapeHtml(htmlContent)}" sandbox></iframe></div>`;
+        } else if (message.text) {
+            bodyContent = `<div class="message-content"><pre style="white-space: pre-wrap; font-family: inherit;">${escapeHtml(message.text)}</pre></div>`;
+        } else {
+            bodyContent = `<div style="text-align: center; padding: 40px; color: #64748b;">No content available for this email</div>`;
+        }
+
+        elements.modalTitle.textContent = message.subject || 'No Subject';
+        elements.modalBody.innerHTML = `
+            <div class="message-detail-header">
+                <div class="detail-row"><div class="detail-label">From:</div><div class="detail-value">${escapeHtml(senderDisplayFull)}</div></div>
+                <div class="detail-row"><div class="detail-label">To:</div><div class="detail-value">${Array.isArray(message.to) ? message.to.map(t => escapeHtml(t.address || 'Unknown')).join(', ') : 'Unknown'}</div></div>
+                <div class="detail-row"><div class="detail-label">Date:</div><div class="detail-value">${dateStr}</div></div>
+            </div>
+            ${bodyContent}
+        `;
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            const now = new Date();
+            const remaining = Math.max(0, expiresAt - now);
+
+            if (remaining === 0) {
+                clearInterval(timerInterval);
+                stopAutoRefresh();
+                elements.timerValue.textContent = 'EXPIRED';
+                elements.emailDisplay.classList.add('expired');
+                elements.expirationDialog.classList.add('active');
+                return;
+            }
+
+            const totalSeconds = Math.floor(remaining / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            elements.timerValue.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function startAutoRefresh() {
+        if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+        autoRefreshInterval = setInterval(() => loadInbox(true), 5000);
+    }
+
+    function stopAutoRefresh() {
+        if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+    }
+
+    elements.copyEmailBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(currentEmail);
+            elements.copyEmailBtn.textContent = '✅ Copied!';
+            setTimeout(() => { elements.copyEmailBtn.textContent = '📋 Copy'; }, 2000);
+        } catch (error) {
+            showError('Copy Failed', 'Failed to copy email to clipboard. Please try again.');
+        }
+    });
+
+    elements.refreshBtn.addEventListener('click', () => loadInbox());
+    elements.closeModal.addEventListener('click', () => elements.messageModal.classList.remove('active'));
+    elements.messageModal.addEventListener('click', (e) => {
+        if (e.target === elements.messageModal) elements.messageModal.classList.remove('active');
+    });
+
+    elements.confirmRefreshBtn.addEventListener('click', () => {
+        window.location.reload();
+    });
+
+    elements.errorOkBtn.addEventListener('click', () => {
+        elements.errorDialog.classList.remove('active');
+    });
+
+    document.querySelectorAll('.alert-dialog').forEach(dialog => {
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) {
+                dialog.classList.remove('active');
+            }
+        });
+    });
+
+    function escapeHtml(text) {
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return String(text ?? '').replace(/[&<>"']/g, (m) => map[m]);
+    }
+</script>
+</body>
+</html>
